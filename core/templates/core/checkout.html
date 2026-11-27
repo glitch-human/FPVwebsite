@@ -1,0 +1,95 @@
+{% extends "core/base.html" %}
+
+{% block title %}Checkout · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page">
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'cart' %}">Cart</a>
+        <span>/</span>
+        <span>Checkout</span>
+    </nav>
+
+    <h1>Checkout</h1>
+
+    <div class="checkout-layout">
+
+        <form method="post" class="checkout-form">
+            {% csrf_token %}
+            <h2>Delivery details</h2>
+
+            {% if form.errors %}
+            <div class="auth-errors">
+                {% for field in form %}
+                    {% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <label>Full name {{ form.full_name }}</label>
+            <label>Email {{ form.email }}</label>
+            <label>Address line 1 {{ form.address_line1 }}</label>
+            <label>Address line 2 (optional) {{ form.address_line2 }}</label>
+            <label>City {{ form.city }}</label>
+            <label>Postal code {{ form.postal_code }}<small class="field-hint">Format depends on country (e.g. Finland: 00100, Netherlands: 1234 AB)</small></label>
+            <label>Country {{ form.country }}</label>
+            <label>Notes (optional) {{ form.notes }}</label>
+
+                        <!-- CARD PAYMENT UI -->
+            <!-- CARD PAYMENT UI -->
+            <h2 style="margin-top: 20px;">Payment Method</h2>
+            <div class="card-mockup">
+                <div class="card-header">
+                    <span>CARD DETAILS</span>
+                    <span style="color: var(--accent-3);">🔒 SECURE</span>
+                </div>
+
+                <label>Cardholder Name
+                    <input type="text" placeholder="Name on card" autocomplete="new-password">
+                </label>
+
+                <label>Card Number
+                    <!-- Changed placeholder and autocomplete to trick the browser -->
+                    <input type="text" placeholder="Card Number" autocomplete="new-password">
+                </label>
+
+                <div class="card-row">
+                    <label>Expiry Date
+                        <input type="text" placeholder="MM/YY" autocomplete="new-password">
+                    </label>
+                    <label>CVV
+                        <input type="text" placeholder="CVV" autocomplete="new-password">
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Pay and Place Order</button>
+        </form>
+
+        <aside class="checkout-summary">
+            <h2>Order summary</h2>
+            {% for item in items %}
+            <div class="checkout-item">
+                <span>{{ item.component.name }} × {{ item.quantity }}</span>
+                <span>{{ item.line_total }} €</span>
+            </div>
+            {% endfor %}
+
+            <div class="cart-summary-row">
+                <span>Subtotal</span>
+                <span>{{ total }} €</span>
+            </div>
+            <div class="cart-summary-row">
+                <span>Delivery</span>
+                <span class="cart-free">Free</span>
+            </div>
+            <div class="cart-summary-row cart-summary-total">
+                <span>Total</span>
+                <span>{{ total }} €</span>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

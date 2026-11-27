@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+
+{% block title %}Cart · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page">
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Cart</span>
+    </nav>
+
+    <h1>Your cart</h1>
+
+    {% if items %}
+    <div class="cart-list">
+        {% for item in items %}
+        <div class="cart-row">
+            <div class="cart-thumb">
+                {% if item.component.image %}
+                    <img src="{{ item.component.image.url }}" alt="{{ item.component.name }}">
+                {% else %}
+                    <div class="component-detail-placeholder">No image</div>
+                {% endif %}
+            </div>
+
+            <div class="cart-info">
+                <a href="{% url 'component_detail' item.component.pk %}" class="cart-name">
+                    {{ item.component.name }}
+                </a>
+                <span class="cart-meta">{{ item.component.get_category_display }} · {{ item.component.price }} €</span>
+            </div>
+
+            <form method="post" action="{% url 'cart_update' item.component.pk %}" class="cart-qty-form">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.component.stock_quantity }}" class="qty-input">
+                <button type="submit" class="btn btn-outline cart-small-btn">Update</button>
+            </form>
+
+            <div class="cart-line-total">{{ item.line_total }} €</div>
+
+            <form method="post" action="{% url 'cart_update' item.component.pk %}" class="cart-remove-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="cart-remove-btn" aria-label="Remove">&times;</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cart-summary">
+        <div class="cart-summary-row">
+            <span>Subtotal</span>
+            <span>{{ total }} €</span>
+        </div>
+        <div class="cart-summary-row">
+            <span>Delivery</span>
+            <span class="cart-free">Free</span>
+        </div>
+        <div class="cart-summary-row cart-summary-total">
+            <span>Total</span>
+            <span>{{ total }} €</span>
+        </div>
+        <a href="{% url 'checkout' %}" class="btn btn-primary cart-checkout-btn">Go to checkout</a>
+        <a href="{% url 'components' %}" class="auth-switch" style="display:block; margin-top:12px;">← Continue shopping</a>
+    </div>
+
+    {% else %}
+    <p class="component-empty">
+        Your cart is empty. <a href="{% url 'components' %}">Browse FPV hardware</a>.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

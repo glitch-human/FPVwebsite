@@ -1,0 +1,80 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ item.name }} · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page">
+
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'components' %}">FPV Hardware</a>
+        <span>/</span>
+        <a href="{% url 'components_by_category' item.category %}">{{ item.get_category_display }}</a>
+        <span>/</span>
+        <span>{% if item.brand %}{{ item.brand }} {% endif %}{{ item.name }}</span>
+    </nav>
+
+    <div class="component-detail">
+
+        <div class="component-detail-image">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}">
+            {% else %}
+                <div class="component-detail-placeholder">No image</div>
+            {% endif %}
+        </div>
+
+        <div class="component-detail-info">
+            <span class="component-category">{{ item.get_category_display }}</span>
+            <h1>{% if item.brand %}<span class="brand-label">{{ item.brand }}</span> {% endif %}{{ item.name }}</h1>
+
+            {% if item.color %}
+                <p><strong>Color:</strong> {{ item.color }}</p>
+            {% endif %}
+
+            {% if item.stock_status == 'in_stock' %}
+                {% if item.price %}
+                    <p class="component-price">{{ item.price }} €</p>
+                {% endif %}
+                {% if item.stock_quantity > 0 %}
+                    <p class="component-stock">{{ item.stock_quantity }} in stock</p>
+                {% endif %}
+            {% else %}
+                <div><span class="component-out">Temporarily out of stock</span></div>
+            {% endif %}
+
+            {% if item.description %}
+                <p class="component-detail-desc">{{ item.description }}</p>
+            {% endif %}
+
+            {% if item.seller_url %}
+                <p><a href="{{ item.seller_url }}" target="_blank" rel="noopener">Seller link ↗</a></p>
+            {% endif %}
+
+            {% if item.stock_status == 'in_stock' and item.price and item.stock_quantity > 0 %}
+                <form method="post" action="{% url 'add_to_cart' item.pk %}" class="add-to-cart-form">
+                    {% csrf_token %}
+                    <label>Quantity
+                        <input type="number" name="quantity" value="1" min="1" max="{{ item.stock_quantity }}" class="qty-input">
+                    </label>
+
+                    <button type="submit" class="btn btn-outline">Add to cart</button>
+                    <button type="submit" name="buy_now" value="1" class="btn btn-primary">Buy Now</button>
+                </form>
+            {% endif %}
+
+            {% if user.is_staff %}
+            <form method="post" action="{% url 'component_delete' item.pk %}" class="component-delete-form-detail">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline">Delete this component</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="auth-switch" style="text-align:left; margin-top:32px;">
+        <a href="{% url 'components' %}">← Back to all components</a>
+    </p>
+</section>
+{% endblock %}

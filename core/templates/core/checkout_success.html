@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+
+{% block title %}Order placed · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="auth">
+    <h1>Order placed ✓</h1>
+    <p class="auth-help">Thank you, {{ order.full_name }}. Your order <strong>#{{ order.pk }}</strong> is confirmed.</p>
+
+    <div class="checkout-summary" style="margin-top:24px;">
+        <h2>Items</h2>
+        {% for item in order.items.all %}
+        <div class="checkout-item">
+            <span>{{ item.component_name }} × {{ item.quantity }}</span>
+            <span>{{ item.line_total }} €</span>
+        </div>
+        {% endfor %}
+
+        <div class="cart-summary-row">
+            <span>Delivery</span>
+            <span class="cart-free">Free</span>
+        </div>
+        <div class="cart-summary-row cart-summary-total">
+            <span>Total</span>
+            <span>{{ order.total_price }} €</span>
+        </div>
+
+        <h2 style="margin-top:24px;">Delivering to</h2>
+        <p style="color: var(--text-muted);">
+            {{ order.full_name }}<br>
+            {{ order.address_line1 }}<br>
+            {% if order.address_line2 %}{{ order.address_line2 }}<br>{% endif %}
+            {{ order.postal_code }} {{ order.city }}<br>
+            {{ order.country }}
+        </p>
+    </div>
+
+    <p class="auth-switch" style="margin-top:24px;">
+        <a href="{% url 'components' %}" class="btn btn-primary">Continue shopping</a>
+    </p>
+</section>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% if current_category_display %}{{ current_category_display }} · {% endif %}Components · PROJECT DV
+{% endblock %}
+
+{% block content %}
+<section class="components-page">
+
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'components' %}">FPV Hardware</a>
+        {% if current_category_display %}
+            <span>/</span>
+            <span>{{ current_category_display }}</span>
+        {% endif %}
+    </nav>
+
+    <h1>{% if current_category_display %}{{ current_category_display }}{% else %}All FPV Hardware{% endif %}</h1>
+
+    {% if form %}
+    <details class="staff-add-toggle">
+        <summary>+ Add a component (staff only)</summary>
+        <form method="post" action="{% url 'component_add' %}"
+              enctype="multipart/form-data" class="component-add-form">
+            {% csrf_token %}
+            <label>Brand {{ form.brand }}</label>
+            <label>Name {{ form.name }}</label>
+            <label>Category {{ form.category }}</label>
+            <label>Color {{ form.color }}</label>
+            <label>Price € {{ form.price }}</label>
+            <label>Stock status {{ form.stock_status }}</label>
+            <label>Stock quantity {{ form.stock_quantity }}</label>
+            <label class="form-row-wide">Description {{ form.description }}</label>
+            <label class="form-row-wide">Image {{ form.image }}</label>
+            <button type="submit">Add component</button>
+        </form>
+    </details>
+    {% endif %}
+
+    <form method="get" class="components-form">
+        <div class="components-search-row">
+            <input type="text" name="q" value="{{ q }}"
+                   placeholder="Search by name, brand, description…">
+            <button type="submit">Search</button>
+        </div>
+
+        <div class="components-layout">
+
+            <details class="filter-sidebar" open>
+                <summary>Filters</summary>
+                <div class="filter-body">
+
+                    <div class="filter-group">
+                        <h3>Category</h3>
+                        <label class="filter-option">
+                            <input type="radio" name="category" value=""
+                                   {% if not current_category %}checked{% endif %}>
+                            All
+                        </label>
+                        {% for code, label in component_categories %}
+                        <label class="filter-option">
+                            <input type="radio" name="category" value="{{ code }}"
+                                   {% if current_category == code %}checked{% endif %}>
+                            {{ label }}
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    {% if available_brands %}
+                    <div class="filter-group">
+                        <h3>Brand</h3>
+                        {% for b in available_brands %}
+                        <label class="filter-option">
+                            <input type="checkbox" name="brand" value="{{ b }}"
+                                   {% if b in selected_brands %}checked{% endif %}>
+                            {{ b }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if available_colors %}
+                    <div class="filter-group">
+                        <h3>Color</h3>
+                        {% for c in available_colors %}
+                        <label class="filter-option">
+                            <input type="checkbox" name="color" value="{{ c }}"
+                                   {% if c in selected_colors %}checked{% endif %}>
+                            {{ c }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="filter-group">
+                        <h3>Price range (€)</h3>
+                        <div class="filter-price-row">
+                            <input type="number" name="min_price" min="0" step="0.01"
+                                   value="{{ min_price }}" placeholder="Min">
+                            <input type="number" name="max_price" min="0" step="0.01"
+                                   value="{{ max_price }}" placeholder="Max">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Sort by</h3>
+                        <select name="sort" class="filter-select">
+                            <option value="name"       {% if sort == 'name'       %}selected{% endif %}>Name (A–Z)</option>
+                            <option value="price_asc"  {% if sort == 'price_asc'  %}selected{% endif %}>Price (low → high)</option>
+                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price (high → low)</option>
+                            <option value="newest"     {% if sort == 'newest'     %}selected{% endif %}>Newest first</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary filter-apply">Apply filters</button>
+                    <a href="{% url 'components' %}" class="filter-clear">Clear all</a>
+                </div>
+            </details>
+
+                        <div class="products-area">
+
+                <!-- Mobile View Toggle Checkbox (Must be outside the toolbar for CSS sibling selector to work) -->
+                <input type="checkbox" id="mobile-view-toggle" class="mobile-view-checkbox">
+
+                <div class="products-toolbar">
+                    <p class="products-count">
+                        {{ items|length }} component{{ items|length|pluralize }}
+                    </p>
+
+                    <!-- Mobile Only: View Toggle Button -->
+                    <label for="mobile-view-toggle" class="mobile-view-label" title="Toggle Grid/List View">
+                        <!-- Grid Icon (Shows when in list view) -->
+                        <svg class="icon-grid" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        <!-- List Icon (Shows when in grid view) -->
+                        <svg class="icon-list" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    </label>
+                </div>
+
+                {% if items %}
+                <div class="component-grid">
+                    {% for c in items %}
+                    <a href="{% url 'component_detail' c.pk %}" class="component-card">
+
+                        <!-- IMAGE WRAPPER -->
+                        <div class="card-image-wrapper">
+                            {% if c.image %}
+                                <img src="{{ c.image.url }}" alt="{{ c.name }}" class="component-thumb">
+                            {% else %}
+                                <div class="component-thumb component-thumb-empty">No image</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- TEXT WRAPPER -->
+                        <div class="card-info-wrapper">
+                            <span class="component-category">{{ c.get_category_display }}</span>
+                            <span class="component-name">
+                                {% if c.brand %}{{ c.brand }} {% endif %}{{ c.name }}
+                            </span>
+                            {% if c.color %}
+                                <span class="component-color">{{ c.color }}</span>
+                            {% endif %}
+
+                            {% if c.stock_status == 'in_stock' %}
+                                {% if c.price %}
+                                    <span class="component-price">{{ c.price }} €</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="component-out">Temporarily out</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="component-empty">
+                    No components found.{% if q or current_category or selected_brands or selected_colors %} Try clearing the filters.{% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

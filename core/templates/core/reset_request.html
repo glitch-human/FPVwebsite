@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Reset Password · PROJECT DV{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>Reset Password</h1>
+    <p class="auth-help">Enter your email to receive a 6-digit reset code.</p>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <label>Email <input type="email" name="email" required></label>
+        <button type="submit" class="btn btn-primary">Send Code</button>
+    </form>
+    <p class="auth-switch"><a href="{% url 'login' %}">Back to Sign In</a></p>
+</section>
+{% endblock %}

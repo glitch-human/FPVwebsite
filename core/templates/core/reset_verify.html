@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Verify Code · PROJECT DV{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>Verify Reset Code</h1>
+    <p class="auth-help">Enter the 6-digit code sent to your email.</p>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.errors %}<div class="auth-errors">{{ form.errors }}</div>{% endif %}
+        <label>6-Digit Code {{ form.code }}</label>
+        <button type="submit" class="btn btn-primary">Verify Code</button>
+    </form>
+</section>
+{% endblock %}

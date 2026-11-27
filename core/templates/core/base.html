@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PROJECT DV{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <!-- NOTIFICATION MESSAGES -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <!-- Hidden checkbox controls the sidebar -->
+    <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <label for="menu-toggle" class="topbar-hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+            <a href="/" class="topbar-logo">PROJECT DV</a>
+        </div>
+
+        <div class="topbar-right">
+
+            {% if user.is_authenticated %}
+                <span class="topbar-user">{{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" class="topbar-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="topbar-btn topbar-btn-outline">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'register' %}" class="topbar-btn topbar-btn-outline">Sign Up</a>
+                <a href="{% url 'login' %}" class="topbar-btn topbar-btn-primary">Sign In</a>
+            {% endif %}
+            <a href="{% url 'cart' %}" class="topbar-btn topbar-btn-outline">
+                Cart{% if cart_count %} ({{ cart_count }}){% endif %}
+            </a>
+        </div>
+    </header>
+
+    <!-- OVERLAY (click to close) -->
+    <label for="menu-toggle" class="sidebar-overlay" aria-hidden="true"></label>
+
+    <!-- SIDEBAR -->
+        <!-- SIDEBAR -->
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-logo">PROJECT DV</span>
+            <label for="menu-toggle" class="sidebar-close" aria-label="Close menu">&times;</label>
+        </div>
+
+        <div class="sidebar-nav">
+            <a href="/" class="sidebar-link">
+                <span class="sidebar-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                </span>
+                <span class="sidebar-text">Home</span>
+            </a>
+
+            <!-- Components -->
+            <details class="sidebar-section" {% if '/components/' in request.path %}open{% endif %}>
+                <summary class="sidebar-section-title">
+                    <span class="sidebar-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </span>
+                    <span class="sidebar-text">FPV hardware</span>
+                    <span class="sidebar-chevron">›</span>
+                </summary>
+                <div class="sidebar-section-content">
+                    <a href="{% url 'components' %}" class="sidebar-sub-link {% if request.path == '/components/' %}active{% endif %}">All FPV Hardware</a>
+                    {% for code, label in component_categories %}
+                        <a href="{% url 'components_by_category' code %}" class="sidebar-sub-link {% if request.path == '/components/category/'|add:code|add:'/' %}active{% endif %}">{{ label }}</a>
+                    {% endfor %}
+                </div>
+            </details>
+
+            <!-- Knowledge -->
+            <details class="sidebar-section" {% if '/knowledge/' in request.path %}open{% endif %}>
+                <summary class="sidebar-section-title">
+                    <span class="sidebar-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </span>
+                    <span class="sidebar-text">Knowledge</span>
+                    <span class="sidebar-chevron">›</span>
+                </summary>
+                <div class="sidebar-section-content">
+                    <a href="{% url 'knowledge' %}" class="sidebar-sub-link {% if request.path == '/knowledge/' %}active{% endif %}">All Manuals</a>
+
+                    <!-- THIS IS THE IMPORTANT PART -->
+                    {% for group in knowledge_groups %}
+                        <span class="sidebar-sub-label">{{ group.label }}</span>
+                        {% for code, label in group.items %}
+                            <a href="{% url 'knowledge_by_category' code %}" class="sidebar-sub-link {% if request.path == '/knowledge/category/'|add:code|add:'/' %}active{% endif %}">{{ label }}</a>
+                        {% endfor %}
+                    {% endfor %}
+
+                </div>
+            </details>
+
+            <a href="{% url 'about' %}" class="sidebar-link">
+                <span class="sidebar-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                </span>
+                <span class="sidebar-text">About</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- PAGE CONTENT -->
+    {% block content %}{% endblock %}
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-left">
+                <span class="footer-logo">PROJECT DV</span>
+                <span class="footer-tag">Independent Hobby Project</span>
+            </div>
+            <div class="footer-right">
+                <span class="footer-label">Support</span>
+                <a href="mailto:sarkkilaleo2@gmail.com">sarkkilaleo2@gmail.com</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

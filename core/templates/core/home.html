@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+
+{% block title %}PROJECT DV · FPV Lab{% endblock %}
+
+{% block content %}
+<section class="hero-full">
+    <div class="hero-content">
+        <h1>Design. Build. Understand. Fly.</h1>
+
+        <!-- Notice the class "hero-sub" -->
+        <p class="hero-sub">Hobby website project. Hope you like it :)</p>
+
+        <!-- Notice the class "hero-actions" and the use of <a> instead of <button> -->
+        <div class="hero-actions">
+            <a href="{% url 'components' %}" class="btn btn-outline">Explore FPV Hardware</a>
+        </div>
+        <br>
+        <p class="hero-sub">AI help bot coming soon...</p>
+    </div>
+
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ article.title }} · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page article-page">
+
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'knowledge' %}">Knowledge</a>
+        <span>/</span>
+        <a href="{% url 'knowledge_by_category' article.category %}">{{ article.get_category_display }}</a>
+        <span>/</span>
+        <span>{{ article.title }}</span>
+    </nav>
+
+    <article>
+        <span class="component-category">{{ article.get_category_display }}</span>
+        <h1 class="article-title">{{ article.title }}</h1>
+        <p class="article-date">Published {{ article.created_at|date:"j F Y" }}</p>
+
+        <div class="info-warning">
+            ⚠ NOTICE: This information is accurate as of {{ article.created_at|date:"F Y" }}.
+            Technology, RF regulations, and international laws change rapidly.
+            Always verify critical data against official sources (EASA, ICAO, Traficom).
+        </div>
+
+        <div class="article-body">
+            {{ article.body|linebreaks }}
+        </div>
+    </article>
+    {% if user.is_staff %}
+    <form method="post" action="{% url 'article_delete' article.pk %}"
+          class="component-delete-form-detail" style="margin-top: 24px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline"
+                onclick="return confirm('Delete this article?');">
+            Delete this article
+        </button>
+    </form>
+    {% endif %}
+    <p class="auth-switch" style="text-align:left; margin-top:32px;">
+        <a href="{% url 'knowledge' %}">← Back to knowledge</a>
+    </p>
+</section>
+{% endblock %}

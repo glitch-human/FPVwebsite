@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+
+{% block title %}
+{% if current_category_display %}{{ current_category_display }} · {% endif %}Knowledge · PROJECT DV
+{% endblock %}
+
+{% block content %}
+<section class="components-page">
+
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="{% url 'knowledge' %}">Knowledge</a>
+        {% if current_category_display %}
+            <span>/</span>
+            <span>{{ current_category_display }}</span>
+        {% endif %}
+    </nav>
+
+    <h1>{% if current_category_display %}{{ current_category_display }}{% else %}Knowledge{% endif %}</h1>
+
+    {% if form %}
+    <details class="staff-add-toggle">
+        <summary>+ Write a new article (staff only)</summary>
+        <form method="post" action="{% url 'article_add' %}" class="component-add-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="auth-errors form-row-wide">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <p>{{ field.label }}: {{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <label>Title {{ form.title }}</label>
+            <label>Category {{ form.category }}</label>
+            <label class="form-row-wide">Summary {{ form.summary }}</label>
+            <label class="form-row-wide">Body {{ form.body }}</label>
+
+            <label class="filter-option form-row-wide">
+                {{ form.is_published }} Published (visible to visitors)
+            </label>
+
+            <button type="submit">Publish article</button>
+        </form>
+    </details>
+    {% endif %}
+
+    {% if not current_category %}
+    <p class="knowledge-intro">
+        Guides, techniques and references for FPV pilots and RF experimenters.
+        Pick a topic below or browse everything.
+    </p>
+    {% endif %}
+
+    <div class="category-pills">
+        <a href="{% url 'knowledge' %}"
+           class="pill {% if not current_category %}pill-active{% endif %}">All</a>
+        {% for code, label in article_categories %}
+            <a href="{% url 'knowledge_by_category' code %}"
+               class="pill {% if current_category == code %}pill-active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    {% if articles %}
+    <div class="knowledge-grid">
+        {% for a in articles %}
+        <a href="{% url 'article_detail' a.slug %}" class="knowledge-card">
+            <span class="component-category">{{ a.get_category_display }}</span>
+            <h3 class="knowledge-title">{{ a.title }}</h3>
+            {% if a.summary %}
+                <p class="knowledge-summary">{{ a.summary }}</p>
+            {% endif %}
+            <span class="knowledge-meta">Read →</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="component-empty">
+        No articles yet.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

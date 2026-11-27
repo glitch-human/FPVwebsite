@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }} · PROJECT DV{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>{{ title }}</h1>
+    <p class="auth-help">We sent a 6-digit code to your email. Check your inbox (or your PyCharm terminal).</p>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="auth-errors">{{ form.errors }}</div>
+        {% endif %}
+        <label>6-Digit Code {{ form.code }}</label>
+        <button type="submit" class="btn btn-primary">Verify Code</button>
+    </form>
+</section>
+{% endblock %}

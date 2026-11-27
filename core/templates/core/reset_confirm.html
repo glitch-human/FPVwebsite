@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}New Password · PROJECT DV{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>Set New Password</h1>
+    <p class="auth-help">Code verified. Please enter your new password.</p>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.errors %}<div class="auth-errors">{{ form.errors }}</div>{% endif %}
+        <label>New Password {{ form.new_password }}</label>
+        <label>Confirm Password {{ form.confirm_password }}</label>
+        <button type="submit" class="btn btn-primary">Save Password</button>
+    </form>
+</section>
+{% endblock %}
