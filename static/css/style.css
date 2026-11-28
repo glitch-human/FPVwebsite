@@ -1711,3 +1711,9 @@ a.sidebar-link:hover, .sidebar-section-title:hover {
     border-color: var(--accent);
     color: var(--accent);
 }
+
+/* CHATBOT FOOTER COLLISION */
+
+body > div:has(#dialoq-btn) {
+    transition: bottom 0.18s ease-out !important;
+}
