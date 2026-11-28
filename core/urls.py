@@ -43,4 +43,7 @@ urlpatterns = [
     path('checkout/success/<int:pk>/',
          views.checkout_success, name='checkout_success'),
     path('about/', views.about, name='about'),
+    path('user-dashboard/', views.staff_dashboard, name='user_dashboard'),
+    path('user-dashboard/reset-password/<int:user_id>/', views.staff_reset_password, name='user_reset_password'),
+    path('user-dashboard/change-role/<int:user_id>/', views.staff_change_role, name='user_change_role'),
 ]

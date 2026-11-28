@@ -129,19 +129,24 @@ def verify_reset(request):
         return redirect('login')
 
     if request.method == 'POST':
-        form = OTPVerifyForm(request.POST)
+        form = PasswordResetVerifyForm(request.POST)
         if form.is_valid():
             code = form.cleaned_data['code']
+            new_pass = form.cleaned_data['new_password']
             token = EmailToken.objects.filter(user_id=user_id, purpose='reset', code=code).first()
 
             if token and token.is_valid():
-                token.delete()  # Code used, delete it
-                request.session['reset_verified'] = True  # Mark session as verified
-                return redirect('reset_confirm')  # Move to step 2
+                user = User.objects.get(id=user_id)
+                user.set_password(new_pass)
+                user.save()
+                token.delete()
+                del request.session['reset_user_id']
+                messages.success(request, "Password updated successfully. Please log in.")
+                return redirect('login')
             else:
                 form.add_error('code', 'Invalid or expired code.')
     else:
-        form = OTPVerifyForm()
+        form = PasswordResetVerifyForm()
 
     return render(request, 'core/reset_verify.html', {'form': form})
 
@@ -485,3 +490,51 @@ def article_detail(request, slug):
 
 def about(request):
     return render(request, 'core/about.html')
+
+@staff_member_required
+def staff_dashboard(request):
+    users = User.objects.all().order_by('-date_joined')
+    return render(request, 'core/staff_dashboard.html', {'users': users})
+
+@staff_member_required
+def staff_reset_password(request, user_id):
+    if request.method == 'POST':
+        new_password = request.POST.get('new_password')
+        user = get_object_or_404(User, id=user_id)
+        user.set_password(new_password)
+        user.save()
+        messages.success(request, f"Password for {user.username} has been reset.")
+        return redirect('user_dashboard')
+    return redirect('user_dashboard')
+
+@staff_member_required
+def staff_change_role(request, user_id):
+    if request.method == 'POST':
+        # Only superusers can change roles
+        if not request.user.is_superuser:
+            messages.error(request, "Access Denied. Only Admin can change status levels.")
+            return redirect('user_dashboard')
+
+        user = get_object_or_404(User, id=user_id)
+
+        # Prevent superusers from accidentally demoting themselves
+        if user == request.user:
+            messages.warning(request, "You cannot change your own status level.")
+            return redirect('staff_dashboard')
+
+        new_role = request.POST.get('role')
+
+        if new_role == 'admin':
+            user.is_staff = True
+            user.is_superuser = True
+        elif new_role == 'staff':
+            user.is_staff = True
+            user.is_superuser = False
+        else:
+            user.is_staff = False
+            user.is_superuser = False
+
+        user.save()
+        messages.success(request, f"Status level for {user.username} updated to {new_role.upper()}.")
+
+    return redirect('user_dashboard')

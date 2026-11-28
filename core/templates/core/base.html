@@ -34,7 +34,9 @@
         </div>
 
         <div class="topbar-right">
-
+            {% if user.is_staff %}
+                <a href="{% url 'user_dashboard' %}" class="topbar-btn topbar-btn-outline">Users</a>
+            {% endif %}
             {% if user.is_authenticated %}
                 <span class="topbar-user">{{ user.username }}</span>
                 <form method="post" action="{% url 'logout' %}" class="topbar-logout-form">
@@ -136,6 +138,5 @@
             </div>
         </div>
     </footer>
-
 </body>
 </html>

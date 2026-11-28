@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+
+{% block title %}Staff Dashboard · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page">
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>User Dashboard</span>
+    </nav>
+
+    <h1>User Database</h1>
+    <p class="auth-help">Manage registered personnel. Passwords are securely hashed and cannot be viewed. To assign a new password, use the terminal input below.</p>
+
+    <div class="staff-table-wrapper">
+        <table class="staff-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Change Status</th>
+                    <th>Reset Auth</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.email|default:"N/A" }}</td>
+                    <td>
+                        {% if u.is_superuser %}
+                            <span class="badge badge-admin">ADMIN</span>
+                        {% elif u.is_staff %}
+                            <span class="badge badge-staff">STAFF</span>
+                        {% else %}
+                            <span class="badge badge-civilian">CUSTOMER</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.date_joined|date:"d M Y" }}</td>
+
+                    <!-- Change Role Dropdown -->
+                    <td>
+                        {% if request.user.is_superuser and u != request.user %}
+                        <form method="post" action="{% url 'user_change_role' u.id %}" class="staff-role-form">
+                            {% csrf_token %}
+                            <select name="role" class="filter-select" onchange="this.form.submit()">
+                                <option value="customer" {% if not u.is_staff %}selected{% endif %}>Civilian</option>
+                                <option value="staff" {% if u.is_staff and not u.is_superuser %}selected{% endif %}>Staff</option>
+                                <option value="admin" {% if u.is_superuser %}selected{% endif %}>Command (Admin)</option>
+                            </select>
+                        </form>
+                        {% else %}
+                            <span style="font-size: 0.65rem; color: var(--text-dim);">LOCKED</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Reset Password Form -->
+                    <td>
+                        <form method="post" action="{% url 'user_reset_password' u.id %}" class="staff-reset-form">
+                            {% csrf_token %}
+                            <input type="text" name="new_password" placeholder="New Password" required minlength="8">
+                            <button type="submit" class="btn btn-outline">Reset</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

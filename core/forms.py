@@ -153,9 +153,32 @@ class OTPVerifyForm(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': '000000', 'autocomplete': 'off'})
     )
 
+
 class PasswordResetVerifyForm(forms.Form):
-    code = forms.CharField(max_length=6)
-    new_password = forms.CharField(widget=forms.PasswordInput())
+    code = forms.CharField(
+        max_length=6,
+        min_length=6,
+        widget=forms.TextInput(attrs={'placeholder': '000000', 'autocomplete': 'off'})
+    )
+    new_password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'New Password'})
+    )
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm New Password'})
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        confirm_password = cleaned_data.get("confirm_password")
+
+        if new_password and confirm_password and new_password != confirm_password:
+            raise forms.ValidationError("Passwords do not match.")
+
+        if new_password and len(new_password) < 8:
+            raise forms.ValidationError("Password must be at least 8 characters.")
+
+        return cleaned_data
 
 
 class PasswordResetConfirmForm(forms.Form):
