@@ -1,20 +1,90 @@
 {% extends "core/base.html" %}
 
-{% block title %}PROJECT DV · FPV Lab{% endblock %}
+{% block title %}PROJECT DV · Tactical FPV System{% endblock %}
 
 {% block content %}
+
+<!-- 1. HERO SECTION -->
 <section class="hero-full">
     <div class="hero-content">
         <h1>Design. Build. Understand. Fly.</h1>
-
-        <!-- Notice the class "hero-sub" -->
         <p class="hero-sub">Hobby website project. Hope you like it :)</p>
-
-        <!-- Notice the class "hero-actions" and the use of <a> instead of <button> -->
         <div class="hero-actions">
             <a href="{% url 'components' %}" class="btn btn-outline">Explore FPV Hardware</a>
+            <a href="{% url 'knowledge' %}" class="btn btn-primary">Read Intel</a>
         </div>
     </div>
-
+    <div class="scroll-prompt">
+        <span>[ SCROLL TO INITIATE ]</span>
+        <div class="scroll-arrow">▼</div>
+    </div>
 </section>
+
+<!-- 2. SITE UPDATES (New parts & manuals you add) -->
+<section class="news-section">
+    <div class="intel-header">
+        <span class="intel-tag">// SYSTEM UPDATES</span>
+        <h2>RECENT TRANSMISSIONS</h2>
+    </div>
+
+    <div class="news-grid">
+        {% for news in recent_news %}
+        <a href="{{ news.url }}" class="news-card">
+            <div class="news-meta">
+                <span class="news-tag">{{ news.tag }}</span>
+                <span class="news-date">{{ news.date|date:"d M Y" }}</span>
+            </div>
+            <h3>{{ news.title }}</h3>
+            <p>{{ news.desc }}</p>
+            <span class="news-link">READ FULL REPORT →</span>
+        </a>
+        {% empty %}
+        <p class="text-muted">No recent updates found in the database.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 3. LIVE GLOBAL DRONE NEWS (Pulled automatically from RSS) -->
+<section class="news-section">
+    <div class="intel-header">
+        <span class="intel-tag">// GLOBAL INTERCEPT</span>
+        <h2>LIVE DRONE NEWS</h2>
+    </div>
+
+    <div class="news-grid">
+        {% for news in drone_news %}
+        <!-- Opens external news site in a new tab -->
+        <a href="{{ news.link }}" target="_blank" rel="noopener" class="news-card">
+            <div class="news-meta">
+                <span class="news-tag {% if news.category == 'MILITARY / EW' %}text-danger{% endif %}">{{ news.category }}</span>
+                <span class="news-date">{{ news.date }}</span>
+            </div>
+            <h3>{{ news.title }}</h3>
+            <span class="news-link">READ EXTERNAL REPORT ↗</span>
+        </a>
+        {% empty %}
+        <p class="text-muted">Uplink to global news servers currently unavailable.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 4. FAQ SECTION -->
+<section class="faq-section">
+    <div class="faq-header">
+        <span class="intel-tag">// INTEL</span>
+        <h2>FREQUENTLY ASKED QUESTIONS</h2>
+    </div>
+
+    <div class="faq-container">
+        {% for faq in faqs %}
+        <details class="faq-item">
+            <summary>{{ faq.q }}</summary>
+            <div class="faq-answer">
+                <p>{{ faq.a }}</p>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+</section>
+
 {% endblock %}
