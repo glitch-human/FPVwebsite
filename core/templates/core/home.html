@@ -23,7 +23,7 @@
 <!-- 2. SITE UPDATES (New parts & manuals you add) -->
 <section class="news-section">
     <div class="intel-header">
-        <span class="intel-tag">// SYSTEM UPDATES</span>
+        <span class="intel-tag">// FPV HARDWARE</span>
         <h2>RECENT TRANSMISSIONS</h2>
     </div>
 
@@ -64,25 +64,6 @@
         </a>
         {% empty %}
         <p class="text-muted">Uplink to global news servers currently unavailable.</p>
-        {% endfor %}
-    </div>
-</section>
-
-<!-- 4. FAQ SECTION -->
-<section class="faq-section">
-    <div class="faq-header">
-        <span class="intel-tag">// INTEL</span>
-        <h2>FREQUENTLY ASKED QUESTIONS</h2>
-    </div>
-
-    <div class="faq-container">
-        {% for faq in faqs %}
-        <details class="faq-item">
-            <summary>{{ faq.q }}</summary>
-            <div class="faq-answer">
-                <p>{{ faq.a }}</p>
-            </div>
-        </details>
         {% endfor %}
     </div>
 </section>

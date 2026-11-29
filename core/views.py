@@ -175,43 +175,9 @@ def home(request):
     # the template's {% empty %} message is displayed instead.
     drone_news = get_drone_news()
 
-    # Static starter FAQs; no database model or migration is required.
-    faqs = [
-        {
-            "q": "What is PROJECT DV?",
-            "a": (
-                "PROJECT DV is an independent hobby project covering FPV hardware "
-                "and a growing collection of technical knowledge and manuals."
-            ),
-        },
-        {
-            "q": "Where can I find FPV hardware?",
-            "a": (
-                "Open the FPV Hardware section to browse frames, motors, ESCs, "
-                "flight controllers, cameras, video transmitters and other components."
-            ),
-        },
-        {
-            "q": "Where can I find manuals and guides?",
-            "a": (
-                "Visit the Knowledge section. Published articles are grouped into "
-                "categories such as tactics, electronic warfare, international law "
-                "and civilian piloting."
-            ),
-        },
-        {
-            "q": "How do I check\nwhether a component is available?",
-            "a": (
-                "Check the stock status shown in the hardware catalogue and on the "
-                "individual component page. Availability can change."
-            ),
-        },
-    ]
-
     return render(request, "core/home.html", {
         "recent_news": recent_news,
         "drone_news": drone_news,
-        "faqs": faqs,
         "featured_hardware": featured_hardware,
         "featured_article": featured_article,
     })
@@ -846,3 +812,36 @@ def staff_change_role(request, user_id):
         )
 
     return redirect("user_dashboard")
+
+def build_lab(request):
+    """Render the interactive 3D FPV build lab using the existing catalogue."""
+    category_codes = (
+        'frame', 'motor', 'fc', 'esc', 'camera',
+        'vtx', 'receiver', 'antenna', 'battery', 'propeller',
+    )
+
+    parts_by_category = {code: [] for code in category_codes}
+    components = (
+        Component.objects
+        .filter(is_active=True)
+        .exclude(stock_status='out_of_stock')
+        .order_by('brand', 'name')
+    )
+
+    for component in components:
+        if component.category not in parts_by_category:
+            continue
+
+        parts_by_category[component.category].append({
+            'id': component.pk,
+            'brand': component.brand,
+            'name': component.name,
+            'price': str(component.price) if component.price is not None else None,
+            'color': component.color,
+            'description': component.description,
+            'stock_status': component.get_stock_status_display(),
+        })
+
+    return render(request, 'core/build_lab.html', {
+        'parts_by_category': parts_by_category,
+    })

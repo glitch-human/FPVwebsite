@@ -7,6 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}PROJECT DV{% endblock %}</title>
+    <link rel="icon"
+      type="image/png"
+      href="{% static 'images/favicon.png' %}?v=1">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
@@ -160,6 +163,10 @@
                 </div>
             </details>
 
+
+            <a href="{% url 'build_lab' %}" class="sidebar-link">
+                <span class="sidebar-text">3D Build Lab</span>
+            </a>
             <!-- ABOUT -->
             <a href="{% url 'about' %}" class="sidebar-link">
                 <span class="sidebar-icon">
