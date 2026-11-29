@@ -163,10 +163,6 @@
                 </div>
             </details>
 
-
-            <a href="{% url 'build_lab' %}" class="sidebar-link">
-                <span class="sidebar-text">3D Build Lab</span>
-            </a>
             <!-- ABOUT -->
             <a href="{% url 'about' %}" class="sidebar-link">
                 <span class="sidebar-icon">
@@ -248,9 +244,6 @@
 
                     // Required gap above footer
                     const gap = 20;
-
-                    // Check whether footer is entering the button area
-                    const collisionPoint = viewportHeight - normalBottom - gap;
 
                     if (footerTop < collisionPoint) {
 
