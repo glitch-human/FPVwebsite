@@ -1,0 +1,179 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* 1. Nuke Django's layout */
+        html, body {
+            background: var(--bg) !important;
+            background-image:
+                repeating-linear-gradient(0deg, transparent 0, transparent 39px, rgba(240, 180, 41, 0.02) 39px, rgba(240, 180, 41, 0.02) 40px),
+                repeating-linear-gradient(90deg, transparent 0, transparent 39px, rgba(240, 180, 41, 0.02) 39px, rgba(240, 180, 41, 0.02) 40px) !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+        }
+
+        /* 2. Hide the top header, breadcrumbs and footer */
+        #header, .breadcrumbs, #footer {
+            display: none !important;
+        }
+
+        /* 3. Destroy the default stretching */
+        #container {
+            width: 100% !important;
+            height: auto !important;
+            min-width: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+        }
+
+        /* 4. The actual login box */
+        #content {
+            width: 100% !important;
+            max-width: 520px !important; /* WIDER (was 400px) */
+            background: var(--surface) !important;
+            border: 1px solid var(--border) !important;
+            border-top: 3px solid var(--accent) !important;
+            padding: 30px 40px !important; /* SHORTER (was 40px all around) */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
+            margin: 0 auto !important;
+        }
+
+        #content h1 {
+            font-family: var(--font-display) !important;
+            font-size: 1.4rem !important;
+            color: var(--accent) !important;
+            letter-spacing: 0.1em;
+            text-align: center;
+            margin-bottom: 20px; /* SHORTER (was 30px) */
+            text-transform: uppercase;
+        }
+
+        /* 5. Form fields */
+        .form-row {
+            padding: 0 !important;
+            margin-bottom: 15px !important; /* SHORTER (was 20px) */
+            border: none !important;
+        }
+
+        .form-row label {
+            color: var(--text-muted) !important;
+            font-family: var(--font-mono) !important;
+            font-size: 0.75rem !important;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 6px;
+            float: none !important;
+            width: 100% !important;
+        }
+
+        .form-row input {
+            width: 100% !important;
+            box-sizing: border-box !important;
+            background: var(--bg-2) !important;
+            border: 1px solid var(--border-hi) !important;
+            color: var(--text) !important;
+            padding: 10px 12px !important; /* SHORTER (was 12px) */
+            font-family: var(--font-mono) !important;
+            font-size: 0.9rem !important;
+            outline: none !important;
+            float: none !important;
+        }
+
+        .form-row input:focus {
+            border-color: var(--accent) !important;
+        }
+
+        /* 6. Login Button */
+        .submit-row {
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin-top: 20px !important; /* SHORTER (was 30px) */
+            float: none !important;
+        }
+
+        .submit-row input[type="submit"] {
+            width: 100% !important;
+            background: var(--accent) !important;
+            color: #0a0e0a !important;
+            padding: 12px !important;
+            font-family: var(--font-mono) !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.1em !important;
+            border: none !important;
+            cursor: pointer !important;
+            transition: background 0.15s !important;
+        }
+
+        .submit-row input[type="submit"]:hover {
+            background: #ffc94a !important;
+        }
+
+        /* 7. Error messages */
+        .errornote {
+            background: rgba(255, 77, 90, 0.1) !important;
+            border: 1px solid var(--danger) !important;
+            border-left: 4px solid var(--danger) !important;
+            color: var(--text) !important;
+            padding: 10px !important;
+            font-family: var(--font-mono) !important;
+            font-size: 0.75rem !important;
+            margin-bottom: 15px !important;
+            float: none !important;
+        }
+    </style>
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>◤ PROJECT DV ADMIN</h1>
+
+    {% if form.errors and not form.non_field_errors %}
+        <p class="errornote">Please correct the error below.</p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}
+            <p class="errornote">{{ error }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+
+        <div class="form-row">
+            {{ form.username.errors }}
+            <label for="{{ form.username.id_for_label }}">Username:</label>
+            {{ form.username }}
+        </div>
+
+        <div class="form-row">
+            {{ form.password.errors }}
+            <label for="{{ form.password.id_for_label }}">Password:</label>
+            {{ form.password }}
+            <input type="hidden" name="next" value="{{ next }}">
+        </div>
+
+        <div class="submit-row">
+            <input type="submit" value="Log in">
+        </div>
+    </form>
+</div>
+{% endblock %}

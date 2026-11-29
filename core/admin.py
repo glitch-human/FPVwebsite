@@ -1,7 +1,14 @@
 from django.contrib import admin
 from .models import Component, Order, OrderItem
 from .models import Article
+from .admin_forms import EmailAdminAuthenticationForm
 
+# Change the admin login form to use Email
+admin.site.login_form = EmailAdminAuthenticationForm
+admin.site.site_header = "PROJECT DV ADMIN"
+admin.site.site_title = "PROJECT DV"
+
+# ... rest of your admin registrations ...
 @admin.register(Component)
 class ComponentAdmin(admin.ModelAdmin):
     list_display = ('brand', 'name', 'category', 'price', 'stock_status',

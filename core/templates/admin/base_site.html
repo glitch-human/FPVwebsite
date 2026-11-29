@@ -1,0 +1,177 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · PROJECT DV{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}" style="color: var(--accent) !important; font-family: var(--font-display); letter-spacing: 0.1em; font-weight: 700; font-size: 1.2rem;">
+        ◤ PROJECT DV ADMIN
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="icon"
+      type="image/png"
+      href="{% static 'images/favicon.png' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- CUSTOM ADMIN OVERRIDES -->
+    <style>
+        /* Force the dark background */
+        body {
+            background: var(--bg) !important;
+            background-image: none !important;
+            font-family: var(--font-body) !important;
+            color: var(--text) !important;
+        }
+
+        /* Header */
+        #header {
+            background: var(--surface) !important;
+            border-bottom: 2px solid var(--accent) !important;
+            color: var(--text) !important;
+            padding: 15px 40px !important;
+        }
+
+        #header a:link, #header a:visited {
+            color: var(--text-muted) !important;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        #header a:hover {
+            color: var(--accent) !important;
+        }
+
+        /* Modules / Cards */
+        .module {
+            background: var(--surface) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        .module h2, .module caption, .inline-group h2 {
+            background: var(--bg-2) !important;
+            color: var(--accent) !important;
+            border-bottom: 1px solid var(--border) !important;
+            font-family: var(--font-mono) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 12px 16px !important;
+            font-size: 0.75rem !important;
+        }
+
+        /* Tables inside modules */
+        .module table {
+            border-collapse: collapse;
+        }
+        .module table th {
+            background: var(--surface-2) !important;
+            color: var(--text-muted) !important;
+            border-bottom: 1px solid var(--border) !important;
+            font-family: var(--font-mono) !important;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+        .module table td, .module table th {
+            border-bottom: 1px solid var(--border) !important;
+            padding: 12px 16px !important;
+        }
+        .module table tr:hover {
+            background: var(--bg-2) !important;
+        }
+
+        /* Inputs and Buttons */
+        input, textarea, select {
+            background: var(--bg-2) !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            border-radius: 0 !important;
+            padding: 8px 12px !important;
+            font-family: var(--font-mono) !important;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent) !important;
+            outline: none !important;
+        }
+
+        .button, input[type=submit], input[type=button], .submit-row input, a.button {
+            background: var(--accent) !important;
+            color: #0a0e0a !important;
+            border-radius: 0 !important;
+            font-family: var(--font-mono) !important;
+            text-transform: uppercase;
+            font-weight: 700 !important;
+            border: none !important;
+            padding: 10px 20px !important;
+            cursor: pointer;
+        }
+
+        .button:hover, input[type=submit]:hover {
+            background: #ffc94a !important;
+        }
+
+        /* Links in the admin */
+        a:link, a:visited {
+            color: var(--accent-2) !important;
+        }
+        a:hover {
+            color: var(--accent) !important;
+        }
+
+        /* --- LOGIN PAGE SPECIFIC FIXES --- */
+        .login {
+            background: var(--surface) !important;
+            border: 1px solid var(--border) !important;
+            border-top: 3px solid var(--accent) !important;
+            padding: 30px !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important;
+            max-width: 400px;
+            margin: 100px auto;
+        }
+
+        .login #header {
+            background: transparent !important;
+            border: none !important;
+        }
+
+        .login .form-row {
+            padding: 10px 0 !important;
+        }
+
+        .login .form-row label {
+            color: var(--text) !important;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .login .submit-row {
+            background: none !important;
+            border: none !important;
+            padding: 15px 0 0 0 !important;
+            text-align: right;
+        }
+
+        /* Breadcrumbs */
+        div.breadcrumbs {
+            background: var(--bg-2) !important;
+            color: var(--text-muted) !important;
+            border-bottom: 1px solid var(--border) !important;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+        div.breadcrumbs a {
+            color: var(--text) !important;
+        }
+    </style>
+{% endblock %}

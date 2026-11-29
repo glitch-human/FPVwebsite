@@ -20,16 +20,23 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path, include
 
+# Import the admin views we created
+from core.admin_views import AdminLoginView, admin_verify_otp
+
 urlpatterns = [
+    # 1. Override the default admin login with our custom OTP flow
+    path('admin/login/', AdminLoginView.as_view(), name='admin_login'),
+    path('admin/verify-otp/', admin_verify_otp, name='admin_verify_otp'),
+
+    # 2. The rest of the admin
     path('admin/', admin.site.urls),
 
-    # Only Logout stays here, the rest goes to core.urls
+    # 3. Auth (Logout is still handled by Django)
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
 
-    # Everything else
+    # 4. Your app URLs
     path('', include('core.urls')),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-#password of admin is DaVinci12342030#
