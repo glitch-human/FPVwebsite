@@ -13,7 +13,7 @@ urlpatterns = [
 
     path('accounts/password_reset/', views.custom_password_reset, name='password_reset'),
     path('accounts/password_reset/verify/', views.verify_reset, name='verify_reset'),
-    path('accounts/password_reset/confirm/', views.custom_password_reset_confirm, name='reset_confirm'),
+    path('accounts/password_reset/confirm/', views.custom_password_reset, name='reset_confirm'),
 
     # --- COMPONENTS ---
     path('components/', views.components, name='components'),
@@ -46,4 +46,15 @@ urlpatterns = [
     path('user-dashboard/', views.staff_dashboard, name='user_dashboard'),
     path('user-dashboard/reset-password/<int:user_id>/', views.staff_reset_password, name='user_reset_password'),
     path('user-dashboard/change-role/<int:user_id>/', views.staff_change_role, name='user_change_role'),
+    path('profile/', views.user_profile, name='profile'),
+    # Global Search
+    path('search/', views.global_search, name='global_search'),
+
+    # Wishlist
+    path('wishlist/', views.wishlist_view, name='wishlist'),
+    path('wishlist/add/<int:pk>/', views.add_to_wishlist, name='add_to_wishlist'),
+
+    # Reviews
+    path('reviews/', views.website_reviews, name='website_reviews'),
+    path('reviews/submit/', views.submit_review, name='submit_review'),
 ]

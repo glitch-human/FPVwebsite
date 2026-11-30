@@ -1,0 +1,55 @@
+{% extends "core/base.html" %}
+{% block title %}My Profile · PROJECT DV{% endblock %}
+
+{% block content %}
+<section class="components-page">
+    <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span>Profile</span>
+    </nav>
+
+    <h1>Profile</h1>
+
+    <div class="profile-info">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Status:</strong>
+            {% if user.is_superuser %}<strong>ADMIN</strong>
+            {% elif user.is_staff %}<strong>STAFF</strong>
+            {% else %}<strong>CUSTOMER</strong>{% endif %}
+        </p>
+    </div>
+
+    <h2 style="margin-top: 40px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">Order History</h2>
+
+    {% if orders %}
+    <div class="staff-table-wrapper">
+        <table class="staff-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                    <td>{{ order.items.count }} items</td>
+                    <td>{{ order.total_price }} €</td>
+                    <td><span class="badge badge-staff">IN ORDER</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="auth-help">No previous orders found. <a href="{% url 'components' %}">Browse Hardware</a></p>
+    {% endif %}
+</section>
+{% endblock %}

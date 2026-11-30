@@ -1,4 +1,4 @@
-from .models import Component, Article
+from .models import Component, Article, WishlistItem
 
 KNOWLEDGE_GROUPS = [
     {
@@ -19,6 +19,11 @@ KNOWLEDGE_GROUPS = [
 
 def categories(request):
     cart = request.session.get('cart', {})
+
+    wishlist_count = 0
+    if request.user.is_authenticated:
+        wishlist_count = WishlistItem.objects.filter(user=request.user).count()
+
     return {
         'component_categories': Component.CATEGORY_CHOICES,
         'article_categories': Article.CATEGORY_CHOICES,

@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 
 {% block title %}PROJECT DV · FPV drones{% endblock %}
@@ -20,10 +21,10 @@
     </div>
 </section>
 
-<!-- 2. SITE UPDATES (New parts & manuals you add) -->
+<!-- 2. SITE UPDATES -->
 <section class="news-section">
     <div class="intel-header">
-        <span class="intel-tag">// FPV HARDWARE</span>
+        <span class="intel-tag">// SYSTEM UPDATES</span>
         <h2>RECENT TRANSMISSIONS</h2>
     </div>
 
@@ -44,7 +45,7 @@
     </div>
 </section>
 
-<!-- 3. LIVE GLOBAL DRONE NEWS (Pulled automatically from RSS) -->
+<!-- 3. LIVE GLOBAL DRONE NEWS -->
 <section class="news-section">
     <div class="intel-header">
         <span class="intel-tag">// GLOBAL INTERCEPT</span>
@@ -53,7 +54,6 @@
 
     <div class="news-grid">
         {% for news in drone_news %}
-        <!-- Opens external news site in a new tab -->
         <a href="{{ news.link }}" target="_blank" rel="noopener" class="news-card">
             <div class="news-meta">
                 <span class="news-tag {% if news.category == 'MILITARY / EW' %}text-danger{% endif %}">{{ news.category }}</span>
@@ -67,5 +67,214 @@
         {% endfor %}
     </div>
 </section>
+
+<!-- 4. WEBSITE RATING BANNER -->
+<section class="website-rating-banner">
+    <h2>WEBSITE RATING</h2>
+
+    <div class="average-stars" style="justify-content: center; margin-bottom: 16px;">
+        <div class="star-display big">
+            <span class="stars-bg">★★★★★</span>
+            <span class="stars-fill"
+                  style="width: {% widthratio avg_website_rating|default:0 5 100 %}%;">
+                ★★★★★
+            </span>
+        </div>
+
+        <strong style="font-size: 1.2rem; margin-left: 10px;">
+            {{ avg_website_rating|default:"0.0" }} / 5
+        </strong>
+    </div>
+
+    <p class="rating-text">
+        Based on {{ website_review_count }} reviews
+    </p>
+
+    <!-- WEBSITE REVIEW FORM -->
+    {% if user.is_authenticated %}
+    <form method="post"
+          action="{% url 'submit_review' %}"
+          class="tactical-form website-review-form"
+          id="websiteReviewForm">
+
+        {% csrf_token %}
+
+        <h3 class="review-form-heading">LEAVE A REVIEW</h3>
+
+        <label for="website-rating-input">Rating</label>
+
+        <div class="website-rating-control">
+            <div class="star-input-wrapper" id="website-star-wrapper">
+                <span class="star-input-bg">★★★★★</span>
+
+                <span class="star-input-fill"
+                      id="website-star-fill">★★★★★</span>
+
+                <input
+                    type="range"
+                    name="rating"
+                    id="website-rating-input"
+                    min="0.5"
+                    max="5"
+                    step="0.5"
+                    value="5"
+                    aria-label="Select your rating from 0.5 to 5 stars">
+            </div>
+
+            <span class="rating-text-display"
+                  id="website-rating-display">5.0</span>
+            <span class="rating-out-of">/ 5</span>
+        </div>
+
+        <label for="website-comment">Comment</label>
+
+        <textarea
+            name="comment"
+            id="website-comment"
+            rows="3"
+            required
+            placeholder="What did you think of the site?"></textarea>
+
+        <button type="submit"
+                class="btn btn-outline website-review-submit">
+            Submit Review
+        </button>
+    </form>
+
+    {% else %}
+    <p class="auth-help" style="margin-top: 20px;">
+        <a href="{% url 'login' %}">Log in</a>
+        to leave a website review.
+    </p>
+    {% endif %}
+</section>
+
+<!-- REVIEW STAR STYLES ONLY -->
+<style>
+.website-review-form {
+    margin-top: 30px;
+    text-align: left;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.review-form-heading {
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+}
+
+.website-rating-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 18px;
+}
+
+.website-rating-form .star-input-wrapper,
+.website-review-form .star-input-wrapper {
+    position: relative;
+    display: inline-block;
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.star-input-bg {
+    display: block;
+    color: var(--border);
+}
+
+.star-input-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #00b67a;
+    pointer-events: none;
+}
+
+.star-input-wrapper input[type="range"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 5;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.star-input-wrapper input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+.rating-text-display {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.rating-out-of {
+    color: var(--text-muted);
+}
+
+.website-review-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+}
+
+.website-review-submit {
+    width: 100%;
+    margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+    .website-review-form .star-input-wrapper {
+        font-size: 2rem;
+    }
+}
+</style>
+
+<!-- WEBSITE REVIEW STAR JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const webInput = document.getElementById("website-rating-input");
+    const webFill = document.getElementById("website-star-fill");
+    const webDisplay = document.getElementById("website-rating-display");
+
+    if (!webInput || !webFill || !webDisplay) {
+        return;
+    }
+
+    function updateWebStars() {
+        const val = Number(webInput.value);
+        const percent = (val / 5) * 100;
+
+        webFill.style.width = percent + "%";
+        webDisplay.textContent = val.toFixed(1);
+    }
+
+    webInput.addEventListener("input", updateWebStars);
+    webInput.addEventListener("change", updateWebStars);
+
+    updateWebStars();
+});
+</script>
 
 {% endblock %}

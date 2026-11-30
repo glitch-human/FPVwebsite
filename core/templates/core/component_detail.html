@@ -1,3 +1,4 @@
+
 {% extends "core/base.html" %}
 
 {% block title %}{{ item.name }} · PROJECT DV{% endblock %}
@@ -17,6 +18,7 @@
 
     <div class="component-detail">
 
+        <!-- LEFT SIDE: IMAGE -->
         <div class="component-detail-image">
             {% if item.image %}
                 <img src="{{ item.image.url }}" alt="{{ item.name }}">
@@ -25,9 +27,28 @@
             {% endif %}
         </div>
 
+        <!-- RIGHT SIDE: INFO -->
         <div class="component-detail-info">
             <span class="component-category">{{ item.get_category_display }}</span>
             <h1>{% if item.brand %}<span class="brand-label">{{ item.brand }}</span> {% endif %}{{ item.name }}</h1>
+
+            <!-- WISHLIST BUTTON -->
+            {% if user.is_authenticated %}
+            <div style="margin-bottom: 20px;">
+                <form method="post" action="{% url 'add_to_wishlist' item.pk %}" style="display:inline;">
+                    {% csrf_token %}
+                    {% if in_wishlist %}
+                        <button type="submit" class="btn btn-outline" style="font-size: 0.7rem; border-color: var(--danger); color: var(--danger);">
+                            ❤ REMOVE FROM WISHLIST
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-outline" style="font-size: 0.7rem; border-color: var(--accent); color: var(--accent);">
+                            ♡ ADD TO WISHLIST
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
 
             {% if item.color %}
                 <p><strong>Color:</strong> {{ item.color }}</p>
@@ -52,6 +73,7 @@
                 <p><a href="{{ item.seller_url }}" target="_blank" rel="noopener">Seller link ↗</a></p>
             {% endif %}
 
+            <!-- ADD TO CART -->
             {% if item.stock_status == 'in_stock' and item.price and item.stock_quantity > 0 %}
                 <form method="post" action="{% url 'add_to_cart' item.pk %}" class="add-to-cart-form">
                     {% csrf_token %}
@@ -73,8 +95,309 @@
         </div>
     </div>
 
-    <p class="auth-switch" style="text-align:left; margin-top:32px;">
-        <a href="{% url 'components' %}">← Back to all components</a>
-    </p>
+    <!-- PRODUCT REVIEWS SECTION -->
+    <div class="product-reviews-section">
+
+        <div class="reviews-header">
+            <h2>Reviews ({{ reviews|length }})</h2>
+
+            <div class="average-stars">
+                {% if avg_rating %}
+                    <div class="review-stars-display"
+                         aria-label="Average rating {{ avg_rating }} out of 5">
+                        <span class="review-stars-empty">★★★★★</span>
+                        <span class="review-stars-filled"
+                              style="width: {% widthratio avg_rating 5 100 %}%;">★★★★★</span>
+                    </div>
+                    <strong>{{ avg_rating|floatformat:1 }} / 5</strong>
+                {% else %}
+                    <span>No ratings yet.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- SUBMIT PRODUCT REVIEW -->
+        {% if user.is_authenticated %}
+        <form method="post"
+              action="{% url 'submit_review' %}"
+              class="tactical-form product-review-form"
+              id="productReviewForm">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="component_id" value="{{ item.pk }}">
+
+            <label for="product-rating-input">Rating</label>
+
+            <div class="product-rating-control">
+                <div class="product-star-input">
+                    <span class="product-star-bg">★★★★★</span>
+                    <span class="product-star-fill" id="product-star-fill">★★★★★</span>
+
+                    <input
+                        type="range"
+                        name="rating"
+                        id="product-rating-input"
+                        min="0.5"
+                        max="5"
+                        step="0.5"
+                        value="5"
+                        aria-label="Choose a rating from half a star to five stars">
+                </div>
+
+                <span id="product-rating-display">5.0</span>
+                <span>/ 5</span>
+            </div>
+
+            <label for="product-comment">Comment</label>
+            <textarea
+                name="comment"
+                id="product-comment"
+                rows="3"
+                required
+                placeholder="State your report..."></textarea>
+
+            <button type="submit" class="btn btn-outline">
+                Submit Review
+            </button>
+        </form>
+
+        {% else %}
+        <p class="auth-help" style="margin-top: 20px;">
+            <a href="{% url 'login' %}">Log in</a> to leave a review.
+        </p>
+        {% endif %}
+
+        <!-- EXISTING REVIEWS -->
+        <div class="reviews-list">
+
+            {% for review in reviews %}
+            <article class="review-card">
+
+                <div class="review-top">
+                    <strong>{{ review.user.username }}</strong>
+
+                    <small>{{ review.created_at|date:"d M Y · H:i" }}</small>
+                </div>
+
+                <div class="individual-review-rating">
+                    <div class="review-stars-display"
+                         aria-label="{{ review.rating }} out of 5 stars">
+                        <span class="review-stars-empty">★★★★★</span>
+                        <span class="review-stars-filled"
+                              style="width: {% widthratio review.rating 5 100 %}%;">★★★★★</span>
+                    </div>
+
+                    <strong>{{ review.rating|floatformat:1 }}/5</strong>
+                </div>
+
+                <p>{{ review.comment|linebreaksbr }}</p>
+
+            </article>
+            {% empty %}
+            <p class="no-reviews">No reviews yet. Be the first to review this component!</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
 </section>
+
+<!-- REVIEW-ONLY STYLES -->
+<style>
+.product-reviews-section {
+    margin-top: 45px;
+    padding: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+}
+
+.reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.average-stars,
+.individual-review-rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-stars-display {
+    position: relative;
+    display: inline-block;
+    font-size: 1.4rem;
+    line-height: 1;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.review-stars-empty {
+    color: var(--border);
+}
+
+.review-stars-filled {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #00b67a;
+}
+
+.product-review-form {
+    margin-top: 25px;
+    padding: 20px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.product-rating-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0 18px;
+    font-family: var(--font-mono);
+}
+
+.product-star-input {
+    position: relative;
+    display: inline-block;
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: 3px;
+    white-space: nowrap;
+}
+
+.product-star-bg {
+    display: block;
+    color: var(--border);
+}
+
+.product-star-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #00b67a;
+    pointer-events: none;
+}
+
+.product-star-input input[type="range"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 5;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.product-star-input input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+#product-rating-display {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.product-review-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 8px;
+}
+
+.reviews-list {
+    margin-top: 20px;
+}
+
+.review-card {
+    padding: 18px 0;
+    border-bottom: 1px dashed var(--border);
+}
+
+.review-card:last-child {
+    border-bottom: none;
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.review-top small {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: .75rem;
+}
+
+.individual-review-rating {
+    margin-bottom: 12px;
+}
+
+.no-reviews {
+    padding: 20px 0;
+    color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+    .product-reviews-section {
+        padding: 18px 12px;
+    }
+
+    .product-star-input {
+        font-size: 2rem;
+    }
+
+    .review-stars-display {
+        font-size: 1.2rem;
+    }
+}
+</style>
+
+<!-- REVIEW STAR SLIDER -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const ratingInput = document.getElementById("product-rating-input");
+    const starFill = document.getElementById("product-star-fill");
+    const ratingDisplay = document.getElementById("product-rating-display");
+
+    if (!ratingInput || !starFill || !ratingDisplay) {
+        return;
+    }
+
+    function updateProductStars() {
+        const rating = Number(ratingInput.value);
+
+        starFill.style.width = (rating / 5 * 100) + "%";
+        ratingDisplay.textContent = rating.toFixed(1);
+    }
+
+    ratingInput.addEventListener("input", updateProductStars);
+    ratingInput.addEventListener("change", updateProductStars);
+
+    updateProductStars();
+});
+</script>
+
 {% endblock %}

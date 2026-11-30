@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0e0a; font-family: 'Courier New', Courier, monospace; color: #d8dccf;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #0a0e0a; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table width="100%" max-width="600px" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #12180f; border: 1px solid #2a3326; border-top: 3px solid #f0b429;">
+                    <tr>
+                        <td style="padding: 30px;">
+                            <h1 style="margin: 0 0 10px 0; font-size: 20px; color: #f0b429; letter-spacing: 2px; text-align: center;">◤ PROJECT DV RECEIPT</h1>
+                            <p style="text-align: center; color: #889078; font-size: 12px; margin-bottom: 30px;">Order #{{ order.pk }} · {{ order.created_at|date:"d M Y" }}</p>
+
+                            <p style="font-size: 14px; color: #d8dccf;">Thank you for your order, {{ order.full_name }}.</p>
+
+                            <table width="100%" style="border-collapse: collapse; margin-top: 20px;">
+                                {% for item in items %}
+                                <tr>
+                                    <td style="padding: 10px 0; border-bottom: 1px dashed #2a3326;">
+                                        {% if item.image_url %}
+                                            <img src="{{ item.image_url }}" width="40" style="border-radius: 4px; vertical-align: middle; margin-right: 10px;">
+                                        {% endif %}
+                                        <span style="font-size: 13px;">{{ item.name }} (x{{ item.quantity }})</span>
+                                    </td>
+                                    <td style="padding: 10px 0; border-bottom: 1px dashed #2a3326; text-align: right; color: #f0b429; font-size: 13px;">
+                                        {{ item.total }} €
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                            <div style="margin-top: 20px; text-align: right;">
+                                <p style="font-size: 14px; margin: 5px 0; color: #889078;">Subtotal: {{ total }} €</p>
+                                <p style="font-size: 14px; margin: 5px 0; color: #889078;">Delivery: FREE</p>
+                                <p style="font-size: 18px; margin: 10px 0 0 0; color: #f0b429; font-weight: bold;">Total: {{ total }} €</p>
+                            </div>
+
+                            <p style="margin-top: 30px; font-size: 12px; color: #555c48; border-top: 1px dashed #2a3326; padding-top: 20px;">
+                                Delivering to: <br>
+                                {{ order.full_name }}<br>
+                                {{ order.address_line1 }}<br>
+                                {{ order.postal_code }} {{ order.city }}<br>
+                                {{ order.country }}
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

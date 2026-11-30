@@ -1589,3 +1589,460 @@ body > div:has(#dialoq-btn) {
 .news-card:hover .news-link {
     color: var(--accent);
 }
+/* Global Search in Topbar */
+.topbar-search-form { margin: 0; }
+.topbar-search-input {
+    background: var(--bg);
+    border: 1px solid var(--border-hi);
+    color: var(--text);
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    width: 180px;
+}
+.topbar-search-input:focus { border-color: var(--accent); outline: none; }
+
+/* Reviews */
+.product-reviews-section, .reviews-grid, .trustpilot-banner {
+    margin-top: 40px;
+    background: var(--surface);
+    padding: 24px;
+    border: 1px solid var(--border);
+}
+.review-card {
+    border-bottom: 1px dashed var(--border);
+    padding: 16px 0;
+}
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+}
+.review-stars { color: var(--accent); font-size: 1.2rem; letter-spacing: 2px; }
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+.review-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+.review-form input, .review-form textarea {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px;
+    font-family: var(--font-mono);
+}
+
+/* Trustpilot Banner */
+.trustpilot-banner {
+    text-align: center;
+    border-top: 4px solid var(--accent-3);
+}
+.big-stars { font-size: 3rem; color: var(--accent); margin: 10px 0; line-height: 1; }
+.avg-rating { font-family: var(--font-mono); color: var(--accent); margin-bottom: 20px; }
+
+/* Wishlist Button */
+.wishlist-btn {
+    font-size: 0.65rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    margin-top: 10px;
+    display: inline-block;
+}
+.wishlist-btn:hover { color: var(--accent); }
+.card-number-wrapper {
+    position: relative;
+}
+.card-logo {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 24px;
+}
+/* ========== PRODUCT REVIEWS ========== */
+.product-reviews-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-top: 48px;
+    border-top: 3px solid var(--accent);
+}
+
+.reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+}
+
+.reviews-header h2 {
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.average-stars {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+}
+
+.review-stars {
+    color: var(--accent);
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+}
+
+.review-card {
+    border-bottom: 1px dashed var(--border);
+    padding: 16px 0;
+}
+.review-card:last-child {
+    border-bottom: none;
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+}
+
+.review-card small {
+    display: block;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    margin-top: 8px;
+}
+
+/* ========== WEBSITE RATING (Trustpilot) ========== */
+.website-rating-banner {
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid #00b67a; /* Trustpilot Green */
+    padding: 60px 24px;
+    max-width: 800px;
+    margin: 80px auto;
+}
+
+.website-rating-banner h2 {
+    font-size: 1.5rem;
+    color: var(--text);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+}
+
+.big-stars {
+    color: #00b67a;
+    font-size: 4rem;
+    line-height: 1;
+    margin-bottom: 16px;
+    letter-spacing: 6px;
+}
+
+.rating-text {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-muted);
+}
+
+.rating-text strong {
+    color: var(--text);
+    font-size: 1.2rem;
+}
+
+/* ========== WISHLIST BUTTON ========== */
+.wishlist-btn {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    display: inline-block;
+    text-transform: uppercase;
+    transition: color 0.15s;
+}
+.wishlist-btn:hover {
+    color: var(--accent);
+}
+
+/* ========== FORMS ========== */
+.tactical-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.tactical-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+.tactical-form input,
+.tactical-form textarea {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px;
+    font-family: var(--font-mono);
+}
+/* ========== PRODUCT REVIEWS ========== */
+.product-reviews-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-top: 48px;
+    border-top: 3px solid var(--accent);
+}
+.reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+}
+.review-stars {
+    color: var(--accent);
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+}
+.tactical-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+.tactical-form input,
+.tactical-form textarea {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px;
+    font-family: var(--font-mono);
+}
+/* Interactive Star Rating */
+.star-rating { display: flex; align-items: center; gap: 10px; }
+.stars-container { display: flex; font-size: 1.8rem; color: var(--border); cursor: pointer; }
+.star { transition: color 0.1s; }
+.star.active, .star:hover, .star:hover ~ .star { color: #00b67a; } /* Note: hover ~ is for right-to-left fill, but JS handles it better */
+.star.active { color: #00b67a; }
+.rating-text-display { font-family: var(--font-mono); color: var(--accent); font-weight: bold; }
+
+/* ========== GLOBAL MOBILE FIXES ========== */
+@media (max-width: 768px) {
+    /* Topbar adjustments */
+    .topbar { padding: 0 10px; gap: 5px; }
+    .topbar-logo { font-size: 0.9rem; letter-spacing: 0.1em; }
+    .topbar-right { gap: 5px; }
+    .topbar-btn { padding: 6px 8px; font-size: 0.6rem; }
+
+    /* Product Grid */
+    .component-grid { grid-template-columns: 1fr; gap: 16px; }
+
+    /* Product Detail */
+    .component-detail { grid-template-columns: 1fr; }
+    .component-detail-image img { max-height: 300px; object-fit: contain; }
+
+    /* Reviews */
+    .product-reviews-section, .website-rating-banner { padding: 20px 15px; margin-top: 30px; }
+    .reviews-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .big-stars { font-size: 2rem; letter-spacing: 2px; }
+
+    /* Forms */
+    .add-to-cart-form { flex-direction: column; align-items: stretch; }
+    .add-to-cart-form label { width: 100%; }
+    .qty-input { width: 100%; }
+
+    /* Checkout Layout */
+    .checkout-layout { grid-template-columns: 1fr; }
+
+    /* Staff Dashboard */
+    .staff-table-wrapper { overflow-x: auto; }
+    .staff-table th, .staff-table td { padding: 8px; font-size: 0.7rem; }
+}
+
+/* ========== WISHLIST BUTTON STATES ========== */
+.wishlist-btn {
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    display: inline-block;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    padding: 0;
+}
+.wishlist-btn:hover { color: var(--accent); }
+.wishlist-btn.active { color: var(--danger); }
+.wishlist-btn.active:hover { color: #ff7a85; }
+
+/* ========== INTERACTIVE STAR RATINGS ========== */
+.star-rating { display: flex; align-items: center; gap: 10px; }
+.stars-container {
+    display: flex;
+    font-size: 1.8rem;
+    color: var(--border);
+    cursor: pointer;
+    user-select: none;
+}
+.star {
+    transition: color 0.1s;
+}
+.star.active {
+    color: #00b67a;
+}
+
+/* ========== STATIC STAR DISPLAY (Half Stars) ========== */
+.star-display {
+    position: relative;
+    display: inline-block;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    line-height: 1;
+}
+.star-display.big {
+    font-size: 3rem;
+}
+.stars-bg {
+    color: var(--border); /* Empty star color */
+}
+.stars-fill {
+    color: #00b67a; /* Green fill color */
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* ========== WISHLIST BUTTON ========== */
+.wishlist-btn {
+    background: none;
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    display: inline-block;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    padding: 0;
+}
+.wishlist-btn:hover { color: var(--accent); }
+.wishlist-btn.active { color: var(--danger); }
+.wishlist-btn.active:hover { color: #ff7a85; }
+
+/* Mobile Fixes */
+@media (max-width: 768px) {
+    .component-grid { grid-template-columns: 1fr; gap: 16px; }
+    .component-detail { grid-template-columns: 1fr; }
+    .reviews-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .star-display.big { font-size: 2.4rem; }
+    .add-to-cart-form { flex-direction: column; align-items: stretch; }
+    .add-to-cart-form label { width: 100%; }
+    .qty-input { width: 100%; }
+    .checkout-layout { grid-template-columns: 1fr; }
+}
+/* ========== STATIC HALF-STAR DISPLAY ========== */
+.star-display {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+    white-space: nowrap;
+}
+.stars-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* =================================
+   REVIEW STAR RATING INPUT
+================================= */
+
+.star-input-wrapper {
+    position: relative;
+    display: inline-block;
+    font-size: 2.4rem;
+    line-height: 1;
+    letter-spacing: 3px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+}
+
+.star-input-bg {
+    display: block;
+    color: #777;
+}
+
+.star-input-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    color: #00b67a;
+    pointer-events: none;
+}
+
+.star-input-wrapper input[type="range"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 5;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.star-input-wrapper input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+    .star-input-wrapper {
+        font-size: 2rem;
+    }
+}

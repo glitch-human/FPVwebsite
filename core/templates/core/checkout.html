@@ -1,9 +1,12 @@
+```django
 {% extends "core/base.html" %}
 
 {% block title %}Checkout · PROJECT DV{% endblock %}
 
 {% block content %}
-<section class="components-page">
+
+<section class="components-page checkout-page">
+
     <nav class="breadcrumb">
         <a href="/">Home</a>
         <span>/</span>
@@ -18,78 +21,597 @@
 
         <form method="post" class="checkout-form">
             {% csrf_token %}
+
             <h2>Delivery details</h2>
 
             {% if form.errors %}
             <div class="auth-errors">
                 {% for field in form %}
-                    {% for error in field.errors %}<p>{{ field.label }}: {{ error }}</p>{% endfor %}
+                    {% for error in field.errors %}
+                        <p>{{ field.label }}: {{ error }}</p>
+                    {% endfor %}
                 {% endfor %}
             </div>
             {% endif %}
 
-            <label>Full name {{ form.full_name }}</label>
-            <label>Email {{ form.email }}</label>
-            <label>Address line 1 {{ form.address_line1 }}</label>
-            <label>Address line 2 (optional) {{ form.address_line2 }}</label>
-            <label>City {{ form.city }}</label>
-            <label>Postal code {{ form.postal_code }}<small class="field-hint">Format depends on country (e.g. Finland: 00100, Netherlands: 1234 AB)</small></label>
-            <label>Country {{ form.country }}</label>
-            <label>Notes (optional) {{ form.notes }}</label>
+            <label>
+                Full name
+                {{ form.full_name }}
+            </label>
 
-                        <!-- CARD PAYMENT UI -->
-            <!-- CARD PAYMENT UI -->
-            <h2 style="margin-top: 20px;">Payment Method</h2>
+            <label>
+                Email
+                {{ form.email }}
+            </label>
+
+            <label>
+                Address line 1
+                {{ form.address_line1 }}
+            </label>
+
+            <label>
+                Address line 2 (optional)
+                {{ form.address_line2 }}
+            </label>
+
+            <label>
+                City
+                {{ form.city }}
+            </label>
+
+            <label>
+                Postal code
+                {{ form.postal_code }}
+                <small class="field-hint">
+                    Example: Finland 00100, Netherlands 1234 AB
+                </small>
+            </label>
+
+            <label>
+                Country
+                {{ form.country }}
+            </label>
+
+            <label>
+                Notes (optional)
+                {{ form.notes }}
+            </label>
+
+            <!-- PAYMENT INFORMATION -->
+
+            <h2 class="payment-heading">Payment Method</h2>
+
             <div class="card-mockup">
+
                 <div class="card-header">
                     <span>CARD DETAILS</span>
-                    <span style="color: var(--accent-3);">🔒 SECURE</span>
+                    <span class="secure-label">🔒 SECURE</span>
                 </div>
 
-                <label>Cardholder Name
-                    <input type="text" placeholder="Name on card" autocomplete="new-password">
+                <div class="accepted-cards">
+                    <span>ACCEPTED NETWORKS</span>
+
+                    <div class="card-brands">
+                        <span class="brand-logo visa">VISA</span>
+                        <span class="brand-logo mastercard">
+                            <span></span><span></span>
+                        </span>
+                        <span class="brand-logo amex">AMEX</span>
+                        <span class="brand-logo maestro">Maestro</span>
+                        <span class="brand-logo discover">DISCOVER</span>
+                    </div>
+                </div>
+
+                <label>
+                    Cardholder Name
+                <input
+                    type="text"
+                    placeholder="Name on card"
+                    autocomplete="cc-name"
+                    required
+                >
                 </label>
 
-                <label>Card Number
-                    <!-- Changed placeholder and autocomplete to trick the browser -->
-                    <input type="text" placeholder="Card Number" autocomplete="new-password">
+                <label>
+                    Card Number
+                    <div class="card-number-wrapper">
+
+                        <input
+                            type="text"
+                            id="cardNumberInput"
+                            placeholder="•••• •••• •••• ••••"
+                            inputmode="numeric"
+                            autocomplete="off"
+                            maxlength="23"
+                            required
+                        >
+
+                        <div id="cardLogo" class="card-logo">
+                            <span class="card-placeholder">CARD</span>
+                        </div>
+
+                    </div>
                 </label>
 
                 <div class="card-row">
-                    <label>Expiry Date
-                        <input type="text" placeholder="MM/YY" autocomplete="new-password">
+
+                    <label>
+                        Expiry Date
+                        <input
+                            type="text"
+                            placeholder="MM/YY"
+                            maxlength="5"
+                            required
+                        >
                     </label>
-                    <label>CVV
-                        <input type="text" placeholder="CVV" autocomplete="new-password">
+
+                    <label>
+                        CVV
+                        <input
+                            type="text"
+                            placeholder="•••"
+                            maxlength="4"
+                            required
+                        >
                     </label>
+
                 </div>
+
+
             </div>
 
-            <button type="submit" class="btn btn-primary">Pay and Place Order</button>
+            <button type="submit" class="btn btn-primary">
+                Continue to Payment
+            </button>
+
         </form>
 
+        <!-- ORDER SUMMARY -->
+
         <aside class="checkout-summary">
+
             <h2>Order summary</h2>
+
             {% for item in items %}
+
             <div class="checkout-item">
-                <span>{{ item.component.name }} × {{ item.quantity }}</span>
+                <span>
+                    {{ item.component.name }} × {{ item.quantity }}
+                </span>
+
                 <span>{{ item.line_total }} €</span>
             </div>
+
             {% endfor %}
 
             <div class="cart-summary-row">
                 <span>Subtotal</span>
                 <span>{{ total }} €</span>
             </div>
+
             <div class="cart-summary-row">
                 <span>Delivery</span>
                 <span class="cart-free">Free</span>
             </div>
+
             <div class="cart-summary-row cart-summary-total">
                 <span>Total</span>
                 <span>{{ total }} €</span>
             </div>
+
         </aside>
+
     </div>
+
 </section>
+
+<style>
+
+.checkout-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px 70px;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
+    gap: 30px;
+    align-items: start;
+    margin-top: 30px;
+}
+
+.checkout-form,
+.checkout-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+}
+
+.checkout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.checkout-form h2,
+.checkout-summary h2 {
+    margin-bottom: 12px;
+}
+
+.checkout-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--text-muted);
+    font-size: .9rem;
+}
+
+.checkout-form input,
+.checkout-form select,
+.checkout-form textarea {
+    width: 100%;
+    padding: 12px;
+    color: var(--text);
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font: inherit;
+}
+
+.field-hint {
+    font-size: .75rem;
+    color: var(--text-muted);
+}
+
+.payment-heading {
+    margin-top: 15px;
+}
+
+.card-mockup {
+    padding: 22px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: 1px;
+}
+
+.secure-label {
+    color: var(--accent-3);
+}
+
+.accepted-cards > span {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: .65rem;
+}
+
+.card-brands {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 29px;
+    min-width: 47px;
+    padding: 4px 7px;
+    background: white;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.visa {
+    color: #1a1f71;
+}
+
+.mastercard {
+    position: relative;
+}
+
+.mastercard span {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #eb001b;
+}
+
+.mastercard span + span {
+    margin-left: -7px;
+    background: #f79e1b;
+    opacity: .9;
+}
+
+.amex {
+    background: #006fcf;
+    color: white;
+}
+
+.maestro {
+    color: #0066a1;
+}
+
+.discover {
+    color: #222;
+}
+
+.card-number-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.card-number-wrapper input {
+    padding-right: 75px;
+}
+
+.card-logo {
+    position: absolute;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-placeholder {
+    color: var(--text-muted);
+    font-size: .65rem;
+    font-family: var(--font-mono);
+}
+
+.detected-brand {
+    min-width: 55px;
+    height: 27px;
+    padding: 5px;
+    border-radius: 4px;
+    background: white;
+    color: #1a1f71;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.detected-brand.mastercard,
+.detected-brand.maestro {
+    color: #0066a1;
+}
+
+.detected-brand.amex {
+    background: #006fcf;
+    color: white;
+}
+
+.detected-brand.discover {
+    color: #222;
+}
+
+.detected-brand.unionpay {
+    color: #d71920;
+}
+
+.detected-brand.diners,
+.detected-brand.jcb {
+    color: #0066a1;
+}
+
+.card-network-name {
+    min-height: 15px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: .7rem;
+}
+
+.card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.payment-notice {
+    color: var(--text-muted);
+    font-size: .75rem;
+    line-height: 1.5;
+}
+
+.checkout-summary {
+    position: sticky;
+    top: 20px;
+}
+
+.checkout-item,
+.cart-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+}
+
+.cart-summary-total {
+    margin-top: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-bottom: none;
+}
+
+.cart-free {
+    color: #00b67a;
+}
+
+.checkout-form button {
+    margin-top: 10px;
+}
+
+.auth-errors {
+    padding: 12px;
+    background: rgba(200, 30, 30, .1);
+    border: 1px solid #c33;
+    color: #e77;
+}
+
+@media(max-width: 800px) {
+    .checkout-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-summary {
+        position: static;
+    }
+}
+
+@media(max-width: 500px) {
+    .checkout-page {
+        padding: 20px 12px;
+    }
+
+    .checkout-form,
+    .checkout-summary {
+        padding: 18px;
+    }
+
+    .card-mockup {
+        padding: 14px;
+    }
+}
+
+</style>
+
+<script>
+(function () {
+
+    const cardInput = document.getElementById("cardNumberInput");
+    const cardLogo = document.getElementById("cardLogo");
+    const networkName = document.getElementById("cardNetworkName");
+
+    if (!cardInput || !cardLogo || !networkName) return;
+
+    function detectCard(number) {
+
+        const patterns = [
+            {
+                name: "Visa",
+                className: "visa",
+                logo: "VISA",
+                regex: /^4/
+            },
+            {
+                name: "Mastercard",
+                className: "mastercard",
+                logo: "Mastercard",
+                regex: /^(5[1-5]|2(2[2-9]|[3-6][0-9]|7[01]|720))/
+            },
+            {
+                name: "American Express",
+                className: "amex",
+                logo: "AMEX",
+                regex: /^3[47]/
+            },
+            {
+                name: "Maestro",
+                className: "maestro",
+                logo: "Maestro",
+                regex: /^(5018|5020|5038|5893|6304|6759|676[1-3])/
+            },
+            {
+                name: "Discover",
+                className: "discover",
+                logo: "DISC",
+                regex: /^(6011|65|64[4-9])/
+            },
+            {
+                name: "Diners Club",
+                className: "diners",
+                logo: "DINERS",
+                regex: /^(30[0-5]|36|38|39)/
+            },
+            {
+                name: "JCB",
+                className: "jcb",
+                logo: "JCB",
+                regex: /^35/
+            },
+            {
+                name: "UnionPay",
+                className: "unionpay",
+                logo: "UNION",
+                regex: /^62/
+            },
+            {
+                name: "V Pay",
+                className: "vpay",
+                logo: "V PAY",
+                regex: /^4/
+            }
+        ];
+
+        // Visa and V Pay share the 4 prefix.
+        // Identify V Pay only when a reliable issuer-specific
+        // BIN range is available from the payment provider.
+
+        for (const brand of patterns) {
+
+            if (brand.name === "V Pay") continue;
+
+            if (brand.regex.test(number)) {
+                return brand;
+            }
+        }
+
+        return null;
+    }
+
+    function updateCard() {
+
+        const number = cardInput.value.replace(/\D/g, "").slice(0, 19);
+
+        cardInput.value = number.match(/.{1,4}/g)?.join(" ") || "";
+
+        const brand = detectCard(number);
+
+        if (!number) {
+            cardLogo.innerHTML = '<span class="card-placeholder">CARD</span>';
+            networkName.textContent = "ENTER CARD NUMBER TO IDENTIFY NETWORK";
+            return;
+        }
+
+        if (brand) {
+            cardLogo.innerHTML =
+                '<span class="detected-brand ' + brand.className + '">' +
+                brand.logo +
+                '</span>';
+
+            networkName.textContent = "DETECTED NETWORK: " + brand.name.toUpperCase();
+
+        } else {
+            cardLogo.innerHTML = '<span class="card-placeholder">CARD</span>';
+            networkName.textContent = "CARD NETWORK NOT RECOGNIZED";
+        }
+    }
+
+    cardInput.addEventListener("input", updateCard);
+
+})();
+</script>
+
 {% endblock %}
+```

@@ -121,6 +121,15 @@ class CheckoutForm(forms.ModelForm):
             'notes': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Optional'}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Force these fields to be required
+        self.fields['full_name'].required = True
+        self.fields['address_line1'].required = True
+        self.fields['city'].required = True
+        self.fields['postal_code'].required = True
+        self.fields['email'].required = True
+
     def clean(self):
         cleaned = super().clean()
         country = cleaned.get('country')

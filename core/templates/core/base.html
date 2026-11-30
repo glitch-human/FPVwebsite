@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -7,12 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}PROJECT DV{% endblock %}</title>
-    <link rel="icon"
-      type="image/png"
-      href="{% static 'images/favicon.png' %}?v=1">
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}?v=1">
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
+<style>
+    /* Interactive Half-Star System */
+    .star-input-wrapper {
+        position: relative;
+        display: inline-block;
+        font-size: 2rem;
+        cursor: pointer;
+        line-height: 1;
+        user-select: none;
+    }
+    .star-input-bg { color: var(--border); }
+    .star-input-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        color: #00b67a; /* Green fill */
+        overflow: hidden;
+        white-space: nowrap;
+        width: 0%; /* Default */
+        pointer-events: none; /* Let clicks pass through to the invisible input */
+    }
+</style>
 <body>
 
     <!-- NOTIFICATION MESSAGES -->
@@ -42,12 +61,16 @@
         </div>
 
         <div class="topbar-right">
+            <form action="{% url 'global_search' %}" method="get" class="topbar-search-form">
+                <input type="text" name="q" placeholder="SEARCH..." class="topbar-search-input">
+            </form>
             {% if user.is_staff %}
                 <a href="{% url 'user_dashboard' %}" class="topbar-btn topbar-btn-outline">Users</a>
             {% endif %}
-
             {% if user.is_authenticated %}
-                <span class="topbar-user">{{ user.username }}</span>
+                <a href="{% url 'profile' %}" class="topbar-user" style="text-decoration: none; hover: color: var(--accent);">
+                    {{ user.username }}
+                </a>
 
                 <form method="post" action="{% url 'logout' %}" class="topbar-logout-form">
                     {% csrf_token %}
@@ -57,7 +80,9 @@
                 <a href="{% url 'register' %}" class="topbar-btn topbar-btn-outline">Sign Up</a>
                 <a href="{% url 'login' %}" class="topbar-btn topbar-btn-primary">Sign In</a>
             {% endif %}
-
+            <a href="{% url 'wishlist' %}" class="topbar-btn topbar-btn-outline">
+                Wishlist{% if user.is_authenticated and user.wishlistitem_set.count > 0 %} ({{ user.wishlistitem_set.count }}){% endif %}
+            </a>
             <a href="{% url 'cart' %}" class="topbar-btn topbar-btn-outline">
                 Cart{% if cart_count %} ({{ cart_count }}){% endif %}
             </a>
@@ -210,59 +235,34 @@
         defer>
     </script>
 
-
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-
             const footer = document.querySelector(".site-footer");
-
             if (!footer) return;
 
             function setupChatbot() {
-
                 const button = document.querySelector("#dialoq-btn");
-
                 if (!button) return false;
 
                 const container = button.parentElement;
-
                 if (container.dataset.footerCollision) return true;
 
                 container.dataset.footerCollision = "true";
-
                 let ticking = false;
 
                 function updatePosition() {
-
                     ticking = false;
-
                     const footerTop = footer.getBoundingClientRect().top;
                     const viewportHeight = window.innerHeight;
-
-                    // Original bottom position
                     const normalBottom = 20;
-
-                    // Required gap above footer
                     const gap = 20;
+                    const collisionPoint = viewportHeight - 80; // 80px threshold
 
                     if (footerTop < collisionPoint) {
-
                         const newBottom = viewportHeight - footerTop + gap;
-
-                        container.style.setProperty(
-                            "bottom",
-                            newBottom + "px",
-                            "important"
-                        );
-
+                        container.style.setProperty("bottom", newBottom + "px", "important");
                     } else {
-
-                        container.style.setProperty(
-                            "bottom",
-                            normalBottom + "px",
-                            "important"
-                        );
-
+                        container.style.setProperty("bottom", normalBottom + "px", "important");
                     }
                 }
 
@@ -273,36 +273,22 @@
                     }
                 }
 
-                window.addEventListener("scroll", requestUpdate, {
-                    passive: true
-                });
-
+                window.addEventListener("scroll", requestUpdate, { passive: true });
                 window.addEventListener("resize", requestUpdate);
-
+                
                 const resizeObserver = new ResizeObserver(requestUpdate);
                 resizeObserver.observe(footer);
-
                 requestUpdate();
-
             }
 
-            // Wait for Easy-Peasy to create its launcher
             if (!setupChatbot()) {
-
                 const observer = new MutationObserver(function () {
-
                     if (setupChatbot()) {
                         observer.disconnect();
                     }
-
                 });
-
-                observer.observe(document.body, {
-                    childList: true,
-                    subtree: true
-                });
+                observer.observe(document.body, { childList: true, subtree: true });
             }
-
         });
     </script>
 </body>

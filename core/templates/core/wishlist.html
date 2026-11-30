@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}My Wishlist · PROJECT DV{% endblock %}
+{% block content %}
+<section class="components-page">
+    <h1>My Wishlist</h1>
+
+    {% if items %}
+    <div class="component-grid">
+        {% for item in items %}
+        <div class="component-card">
+            <a href="{% url 'component_detail' item.component.pk %}" class="card-link">
+                <div class="card-image-wrapper">
+                    {% if item.component.image %}
+                        <img src="{{ item.component.image.url }}" class="component-thumb">
+                    {% else %}
+                        <div class="component-thumb component-thumb-empty">No image</div>
+                    {% endif %}
+                </div>
+                <div class="card-info-wrapper">
+                    <span class="component-category">{{ item.component.get_category_display }}</span>
+                    <span class="component-name">{{ item.component.name }}</span>
+                    {% if item.component.price %}<span class="component-price">{{ item.component.price }} €</span>{% endif %}
+                </div>
+            </a>
+            <form method="post" action="{% url 'add_to_wishlist' item.component.pk %}" style="padding: 0 14px 14px;">
+                {% csrf_token %}
+                <button type="submit" class="wishlist-btn active" style="width:100%;">❤ REMOVE FROM WISHLIST</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="component-empty">Your wishlist is empty. <a href="{% url 'components' %}">Browse Hardware</a></p>
+    {% endif %}
+</section>
+{% endblock %}

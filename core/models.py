@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.utils import timezone
 from datetime import timedelta
@@ -111,3 +113,24 @@ class EmailToken(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.purpose} - {self.code}"
+
+class WishlistItem(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    component = models.ForeignKey(Component, on_delete=models.CASCADE)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'component') # Prevents adding the same item twice
+
+class Review(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    rating = models.FloatField(validators=[MinValueValidator(0.5), MaxValueValidator(5.0)])
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # It can be for a specific product OR for the website in general
+    component = models.ForeignKey(Component, on_delete=models.CASCADE, null=True, blank=True)
+    is_website_review = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Review by {self.user.username} - {self.rating} Stars"
