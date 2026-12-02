@@ -7,7 +7,7 @@ services:
     startCommand: "gunicorn project_dv.wsgi:application"
     envVars:
       - key: PYTHON_VERSION
-        value: 3.10.0
+        value: 3.11.8
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
